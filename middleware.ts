@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from 'next/server';
 const allowedOrigins = new Set([
   'https://fazag.edu.br',
   'https://matriculas.fazag.edu.br',
-  'https://fazag-next.vercel.app',
   'https://motivabolsas.com.br',
 ]);
 
