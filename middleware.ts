@@ -29,6 +29,16 @@ function setCorsHeaders(request: NextRequest, response: NextResponse) {
 }
 
 export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (pathname !== '/api' && !pathname.startsWith('/api/')) {
+    if (process.env.MAINTENANCE_MODE !== 'false' && pathname !== '/manutencao') {
+      return NextResponse.rewrite(new URL('/manutencao', request.url));
+    }
+
+    return NextResponse.next();
+  }
+
   const origin = request.headers.get('origin');
 
   if (request.method === 'OPTIONS') {
@@ -49,5 +59,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: '/api/:path*',
+  matcher: ['/api/:path*', '/((?!api(?:/|$)|_next(?:/|$)|images(?:/|$)|static(?:/|$)|favicon\\.png$).*)'],
 };

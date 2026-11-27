@@ -1,0 +1,55 @@
+import type { GetServerSideProps } from 'next';
+import Head from 'next/head';
+import Image from 'next/image';
+import styles from '../styles/manutencao.module.scss';
+
+const whatsappUrl = 'https://wa.me/75981048077';
+
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  res.statusCode = 503;
+  res.setHeader('Cache-Control', 'no-store');
+  return { props: {} };
+};
+
+export default function Manutencao() {
+  return (
+    <>
+      <Head>
+        <title>Site em manutenção | UNIFAZAG</title>
+      </Head>
+      <main className={styles.page}>
+        <div className={styles.content}>
+          <div className={styles.message}>
+            <Image
+              className={styles.logo}
+              src="/images/manutencao/unifazag-vermelho.png"
+              alt="UNIFAZAG"
+              width={900}
+              height={240}
+              priority
+              unoptimized
+            />
+            <h1>Site em manutenção</h1>
+            <p>
+              Estamos atualizando nosso site. Para informações sobre o Processo
+              Seletivo 2027.1, fale com a nossa equipe pelo WhatsApp.
+            </p>
+            <a className={styles.contact} href={whatsappUrl}>
+              Fale pelo WhatsApp
+            </a>
+          </div>
+          <a className={styles.campaign} href={whatsappUrl}>
+            <Image
+              src="/images/manutencao/processo-seletivo-2027-1.jpg"
+              alt="Fale pelo WhatsApp sobre o Processo Seletivo 2027.1 da FAZAG. São 16 cursos de graduação, 24 anos de história e mais de 5 mil formados."
+              width={1080}
+              height={1080}
+              priority
+              unoptimized
+            />
+          </a>
+        </div>
+      </main>
+    </>
+  );
+}

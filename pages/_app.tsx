@@ -8,6 +8,11 @@ import { AuthProvider } from '../contexts/AuthContext'
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
+
+  if (router.pathname === '/manutencao') {
+    return <Component {...pageProps} />;
+  }
+
   const showLayout = !['/consulta-diploma', '/consulta-historico'].includes(router.pathname) && !router.pathname.startsWith('/admin');
 
   return (
