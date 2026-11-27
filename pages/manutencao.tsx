@@ -41,7 +41,7 @@ export default function Manutencao() {
           <a className={styles.campaign} href={whatsappUrl}>
             <Image
               src="/images/manutencao/processo-seletivo-2027-1.jpg"
-              alt="Fale pelo WhatsApp sobre o Processo Seletivo 2027.1 da FAZAG. São 16 cursos de graduação, 24 anos de história e mais de 5 mil formados."
+              alt="Fale pelo WhatsApp sobre o Processo Seletivo 2027.1 da UNIFAZAG. São 16 cursos de graduação, 24 anos de história e mais de 5 mil formados."
               width={1080}
               height={1080}
               priority
