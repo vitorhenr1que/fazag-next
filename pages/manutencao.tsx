@@ -37,6 +37,19 @@ export default function Manutencao() {
             <a className={styles.contact} href={whatsappUrl}>
               Fale pelo WhatsApp
             </a>
+            <nav className={styles.studentLinks} aria-label="Acessos acadêmicos">
+              <a className={styles.studentLink} href="https://portais.qualinfonet.com.br/fazag/">
+                Portal do Aluno
+              </a>
+              <a className={styles.studentLink} href="https://moodle.fazag.edu.br">
+                Ambiente Virtual
+              </a>
+              {/* Use a full navigation from the rewritten 503 page. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a className={styles.studentLink} href="/calendario-academico">
+                Calendário Acadêmico
+              </a>
+            </nav>
           </div>
           <a className={styles.campaign} href={whatsappUrl}>
             <Image

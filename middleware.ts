@@ -32,7 +32,11 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname !== '/api' && !pathname.startsWith('/api/')) {
-    if (process.env.MAINTENANCE_MODE !== 'false' && pathname !== '/manutencao') {
+    if (
+      process.env.MAINTENANCE_MODE !== 'false' &&
+      pathname !== '/manutencao' &&
+      pathname !== '/calendario-academico'
+    ) {
       return NextResponse.rewrite(new URL('/manutencao', request.url));
     }
 
