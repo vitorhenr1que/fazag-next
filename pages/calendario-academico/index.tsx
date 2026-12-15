@@ -48,9 +48,9 @@ function buildEmptyMonths(year: number): MonthData[] {
 }
 
 export default function CalendarioAcademico() {
-  const [year, setYearValue] = useState(2026);
+  const [year, setYearValue] = useState(2027);
   const [semester, setSemester] = useState<'1' | '2'>('1');
-  const [months, setMonths] = useState<MonthData[]>(() => buildEmptyMonths(2026));
+  const [months, setMonths] = useState<MonthData[]>(() => buildEmptyMonths(2027));
   const [query, setQuery] = useState('');
   const [isSemesterExpanded, setIsSemesterExpanded] = useState(false);
   const [selectedEventDay, setSelectedEventDay] = useState<string | null>(null);

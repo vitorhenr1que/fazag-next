@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '../../services/prisma';
 import { requireAdmin } from '../../services/adminAuth';
+import { calendario20271 } from '../../data/calendario20271';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'GET') {
@@ -8,6 +9,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     // Support both Portuguese and English names
     const targetYear = Number(ano || year) || new Date().getFullYear();
+    const defaultCalendar = targetYear === 2027 ? calendario20271 : null;
+    const respondWithDefault = () => res.status(200).json(
+      req.query.full ? defaultCalendar : defaultCalendar?.data
+    );
     
     try {
       // Always look for the unified "anual" record first
@@ -27,6 +32,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       if (!calendar) {
+        if (defaultCalendar) return respondWithDefault();
         return res.status(200).json({ data: [], year: targetYear });
       }
       
@@ -34,6 +40,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(200).json(full ? calendar : calendar.data);
     } catch (error) {
       console.error(error);
+      if (defaultCalendar) return respondWithDefault();
       return res.status(500).json({ error: 'Erro ao buscar calendário' });
     }
   }
