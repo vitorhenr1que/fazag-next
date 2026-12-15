@@ -49,6 +49,14 @@ export default function Manutencao() {
               <a className={styles.studentLink} href="/calendario-academico">
                 Calendário Acadêmico
               </a>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a className={styles.studentLink} href="/consulta-diploma">
+                Consultar diploma
+              </a>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a className={styles.studentLink} href="/consulta-historico">
+                Consultar histórico
+              </a>
             </nav>
           </div>
           <a className={styles.campaign} href={whatsappUrl}>

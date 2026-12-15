@@ -10,8 +10,6 @@ const allowedMethods = 'GET, DELETE, PATCH, POST, PUT, OPTIONS';
 const defaultAllowedHeaders =
   'Origin, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization';
 
-const consultationPathsInMaintenance = new Set(['/consulta-diploma', '/consulta-historico']);
-
 function setCorsHeaders(request: NextRequest, response: NextResponse) {
   const origin = request.headers.get('origin');
 
@@ -35,10 +33,11 @@ export function middleware(request: NextRequest) {
 
   if (pathname !== '/api' && !pathname.startsWith('/api/')) {
     if (
-      consultationPathsInMaintenance.has(pathname) ||
-      (process.env.MAINTENANCE_MODE !== 'false' &&
-        pathname !== '/manutencao' &&
-        pathname !== '/calendario-academico')
+      process.env.MAINTENANCE_MODE !== 'false' &&
+      pathname !== '/manutencao' &&
+      pathname !== '/calendario-academico' &&
+      pathname !== '/consulta-diploma' &&
+      pathname !== '/consulta-historico'
     ) {
       return NextResponse.rewrite(new URL('/manutencao', request.url));
     }
