@@ -6,9 +6,39 @@ import Footer from '../components/Footer'
 import Script from 'next/script'
 import { useRouter } from 'next/router'
 import { AuthProvider } from '../contexts/AuthContext'
+import { useEffect } from 'react'
+import { isMaintenanceExempt } from '../services/maintenance'
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
+
+  useEffect(() => {
+    if (isMaintenanceExempt(window.location.pathname)) return;
+    const showingMaintenance = router.pathname === '/manutencao';
+    const controller = new AbortController();
+
+    async function checkStatus() {
+      try {
+        const response = await fetch('/api/maintenance', { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) return;
+        const { enabled } = await response.json();
+        if (typeof enabled === 'boolean' && enabled !== showingMaintenance && !controller.signal.aborted) {
+          window.location.reload();
+        }
+      } catch {
+        // A próxima navegação será verificada pelo middleware.
+      }
+    }
+
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('site-maintenance') : null;
+    channel?.addEventListener('message', checkStatus);
+    window.addEventListener('focus', checkStatus);
+    return () => {
+      controller.abort();
+      channel?.close();
+      window.removeEventListener('focus', checkStatus);
+    };
+  }, [router.pathname]);
 
   if (router.pathname === '/manutencao') {
     return <Component {...pageProps} />;

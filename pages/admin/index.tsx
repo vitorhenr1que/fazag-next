@@ -1,72 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
+import Link from 'next/link';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from '../../styles/admin-dashboard.module.scss';
-import { Calendar, SignOut, User, Layout, ArrowRight, ChatCircleText, Files, BookOpen, Users, TreeStructure, UserPlus } from 'phosphor-react';
-
-function SiteSettings() {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState('');
-
-  async function loadOrSave(next?: boolean, signal?: AbortSignal) {
-    setBusy(true);
-    setError('');
-    try {
-      const response = await fetch('/api/maintenance', next === undefined
-        ? { signal, cache: 'no-store' }
-        : {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ enabled: next }),
-          });
-      const data = await response.json();
-      if (!response.ok || typeof data.enabled !== 'boolean') {
-        setError(data.error || 'Não foi possível consultar a manutenção.');
-        setEnabled(null);
-        return;
-      }
-      setEnabled(data.enabled);
-    } catch {
-      if (signal?.aborted) return;
-      setEnabled(null);
-      setError('Não foi possível confirmar o estado do site.');
-    } finally {
-      if (!signal?.aborted) setBusy(false);
-    }
-  }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    loadOrSave(undefined, controller.signal);
-    return () => controller.abort();
-  }, []);
-
-  function handleClick() {
-    if (enabled === null) return loadOrSave();
-    const action = enabled ? 'Desativar a manutenção e reabrir o site?' : 'Ativar a manutenção para os visitantes?';
-    if (window.confirm(action)) loadOrSave(!enabled);
-  }
-
-  return (
-    <section className={styles.settings} aria-labelledby="settings-title">
-      <div>
-        <h2 id="settings-title" className={styles.moduleTitle}>Configurações do site</h2>
-        <strong aria-live="polite">
-          {error || (enabled === null ? 'Consultando site…' : enabled ? 'Manutenção ativa' : 'Site no ar')}
-        </strong>
-        <p className={styles.moduleDescription}>
-          Durante a manutenção, o painel, o calendário acadêmico e as consultas de diploma e histórico continuam disponíveis.
-        </p>
-      </div>
-      <button className={styles.courseShortcut} disabled={busy} onClick={handleClick}>
-        {busy ? (enabled === null ? 'Carregando…' : 'Salvando…') :
-          enabled === null ? 'Tentar novamente' : enabled ? 'Desativar manutenção' : 'Ativar manutenção'}
-      </button>
-    </section>
-  );
-}
+import { Gear, Calendar, SignOut, User, Layout, ArrowRight, ChatCircleText, Files, BookOpen, Users, TreeStructure, UserPlus } from 'phosphor-react';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -189,6 +127,12 @@ export default function AdminDashboard() {
             </div>
           ))}
           {user.isSuperAdmin && (
+            <Link className={styles.navItem} href="/admin/configuracoes" aria-label="Configurações do site">
+              <Gear size={20} />
+              <span>Configurações do site</span>
+            </Link>
+          )}
+          {user.isSuperAdmin && (
             <div className={styles.navItem} onClick={() => router.push('/admin/usuarios')}>
               <Users size={20} />
               <span>Usuários</span>
@@ -231,8 +175,6 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        {user.isSuperAdmin && <SiteSettings />}
-
         <div className={styles.moduleGrid}>
           {modules.map((module, idx) => (
             <div
@@ -252,6 +194,19 @@ export default function AdminDashboard() {
               </div>
             </div>
           ))}
+
+          {user.isSuperAdmin && (
+            <Link className={styles.moduleCard} href="/admin/configuracoes">
+              <div className={styles.moduleIcon} style={{ color: '#38bdf8' }}>
+                <Gear size={32} />
+              </div>
+              <div className={styles.moduleInfo}>
+                <h2 className={styles.moduleTitle}>Configurações do site</h2>
+                <p className={styles.moduleDescription}>Consulte o estado do site e ative ou desative a manutenção.</p>
+              </div>
+              <div className={styles.moduleArrow}><ArrowRight size={24} /></div>
+            </Link>
+          )}
 
           {user.isSuperAdmin && (
             <div className={styles.moduleCard} onClick={() => router.push('/admin/usuarios')}>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isMaintenanceExempt } from './services/maintenance';
 
 const allowedOrigins = new Set([
   'https://fazag.edu.br',
@@ -31,7 +32,7 @@ function setCorsHeaders(request: NextRequest, response: NextResponse) {
 // O middleware Edge consulta a API porque o Prisma precisa do runtime Node.js.
 async function isMaintenanceEnabled(request: NextRequest) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3000);
+  const timeout = setTimeout(() => controller.abort(), 10000);
   try {
     const response = await fetch(new URL('/api/maintenance', request.url), {
       cache: 'no-store',
@@ -41,27 +42,21 @@ async function isMaintenanceEnabled(request: NextRequest) {
       const { enabled } = await response.json();
       if (typeof enabled === 'boolean') return enabled;
     }
-  } catch {
-    // Uma falha na consulta não deve colocar o site em manutenção.
+    console.error('Resposta inválida ao consultar a manutenção', response.status);
+  } catch (error) {
+    console.error('Falha ao consultar a manutenção', error);
   } finally {
     clearTimeout(timeout);
   }
-  return false;
+  // Não exponha as páginas públicas sem confirmar que o site foi reaberto.
+  return true;
 }
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname.replace(/\/$/, '');
 
   if (pathname !== '/api' && !pathname.startsWith('/api/')) {
-    if (
-      pathname !== '/admin' &&
-      !pathname.startsWith('/admin/') &&
-      pathname !== '/manutencao' &&
-      pathname !== '/calendario-academico' &&
-      pathname !== '/consulta-diploma' &&
-      pathname !== '/consulta-historico' &&
-      await isMaintenanceEnabled(request)
-    ) {
+    if (!isMaintenanceExempt(pathname) && await isMaintenanceEnabled(request)) {
       return NextResponse.rewrite(new URL('/manutencao', request.url));
     }
 

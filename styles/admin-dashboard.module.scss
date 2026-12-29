@@ -202,6 +202,25 @@
   border-radius: 0.5rem;
 }
 
+a.navItem, a.moduleCard { text-decoration: none; }
+a.moduleCard { color: inherit; }
+
+.settingsPage {
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 3rem);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #93c5fd;
+  }
+
+  h1 { margin: 2rem 0 1.5rem; }
+  .moduleDescription { color: #cbd5e1; }
+}
+
 .settings {
   display: flex;
   align-items: center;
