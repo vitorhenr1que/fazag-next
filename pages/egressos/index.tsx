@@ -14,7 +14,7 @@ interface postsProps {
 		text: String,
 	    imageUrl: String,
         postName: String
-    },
+    } | null,
     posts: [
         {
             id: Key,
@@ -96,13 +96,12 @@ export const getStaticProps: GetStaticProps = async () => {
             createdAt: 'desc'
         }
     })
-    console.log(posts)
 
 
 
     return{
         props: {
-            postDestaque: JSON.parse(JSON.stringify(posts[0])), // As props não aceitam DateTime então converti tudo em string e fiz o parse
+            postDestaque: posts.length ? JSON.parse(JSON.stringify(posts[0])) : null,
             posts: JSON.parse(JSON.stringify(posts))
         }
     }

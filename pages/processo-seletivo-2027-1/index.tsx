@@ -7,7 +7,7 @@ import panfletoVerso from '../../public/images/processo-seletivo-2027-1/campanha
 import styles from '../../styles/processo-seletivo-2027-1.module.scss'
 
 const whatsappLink =
-  'https://wa.me/5575981048077?text=Ol%C3%A1%21%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20Processo%20Seletivo%202027.1%20da%20FAZAG.'
+  'https://wa.me/5575981048077?text=Ol%C3%A1%21%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20o%20Processo%20Seletivo%202027.1%20da%20UNIFAZAG.'
 
 function formatWhatsapp(value: string) {
   const digits = value.replace(/\D/g, '').slice(0, 11)
@@ -66,10 +66,10 @@ export default function ProcessoSeletivo20271() {
   return (
     <>
       <Head>
-        <title>Processo Seletivo 2027.1 | FAZAG</title>
+        <title>Processo Seletivo 2027.1 | UNIFAZAG</title>
         <meta
           name="description"
-          content="Seu futuro começa com uma escolha. Conheça os cursos de graduação da FAZAG e as formas de ingresso para o Processo Seletivo 2027.1."
+          content="Seu futuro começa com uma escolha. Conheça os cursos de graduação da UNIFAZAG e as formas de ingresso para o Processo Seletivo 2027.1."
         />
       </Head>
 
@@ -77,20 +77,20 @@ export default function ProcessoSeletivo20271() {
         <header className={styles.intro}>
           <div className={styles.heroCopy}>
             <span className={styles.eyebrow}>Processo Seletivo / 2027.1</span>
-            <h1>Seu <em>futuro</em><br />começa com<br />uma escolha<span>.</span></h1>
-            <p>Escolha a sua graduação. Na FAZAG, o próximo capítulo da sua história começa agora.</p>
+            <h1>Graduação<br /><em>2027.1</em></h1>
+            <p>Conheça os cursos em Valença e fale com a equipe de matrículas.</p>
             <a className={styles.primaryLink} href="#receba-informacoes">
-              Quero começar <span aria-hidden="true">↗</span>
+              Receber informações <span aria-hidden="true">↗</span>
             </a>
           </div>
           <div className={styles.heroEdition} aria-hidden="true">
-            <span>FAZAG</span>
+            <span>UNIFAZAG</span>
             <strong>2027<span>.1</span></strong>
-            <p>Uma escolha.<br />Novas possibilidades.</p>
+            <p>Centro Universitário<br />Zacarias de Góes</p>
           </div>
         </header>
 
-        <ul className={styles.metrics} aria-label="A FAZAG em números">
+        <ul className={styles.metrics} aria-label="A UNIFAZAG em números">
           <li><strong>16</strong><span>cursos de graduação</span></li>
           <li><strong>24</strong><span>anos de história</span></li>
           <li><strong>+5.000</strong><span>profissionais formados</span></li>
@@ -98,14 +98,14 @@ export default function ProcessoSeletivo20271() {
 
         <section className={styles.campaign} aria-labelledby="campaign-title">
           <div className={styles.sectionHeading}>
-            <div><span>O seu próximo capítulo</span><h2 id="campaign-title">Encontre o seu caminho.</h2></div>
+            <div><span>O seu próximo capítulo</span><h2 id="campaign-title">Cursos e inscrições</h2></div>
             <p>Conheça a campanha e descubra a graduação que combina com o seu futuro.</p>
           </div>
           <div className={styles.flyers}>
           <figure className={styles.flyer}>
             <Image
               src={panfletoFrente}
-              alt="Campanha FAZAG 2027.1: seu futuro começa com uma escolha. 16 cursos de graduação, 24 anos de história e mais de 5.000 formados."
+              alt="Campanha UNIFAZAG 2027.1: seu futuro começa com uma escolha. 16 cursos de graduação, 24 anos de história e mais de 5.000 formados."
               priority
               placeholder="blur"
               sizes="(max-width: 820px) calc(100vw - 40px), (max-width: 1440px) 46vw, 624px"
@@ -116,7 +116,7 @@ export default function ProcessoSeletivo20271() {
           <figure className={styles.flyer}>
             <Image
               src={panfletoVerso}
-              alt="Verso do panfleto do Processo Seletivo 2027.1 da FAZAG, com a lista de cursos disponíveis"
+              alt="Verso do panfleto do Processo Seletivo 2027.1 da UNIFAZAG, com a lista de cursos disponíveis"
               placeholder="blur"
               sizes="(max-width: 820px) calc(100vw - 40px), (max-width: 1440px) 46vw, 624px"
             />
@@ -128,7 +128,7 @@ export default function ProcessoSeletivo20271() {
         <section id="receba-informacoes" className={styles.leadSection} aria-labelledby="lead-title">
           <div className={styles.leadIntro}>
             <span>Dê o primeiro passo</span>
-            <h2 id="lead-title">A sua escolha merece um novo começo.</h2>
+            <h2 id="lead-title">Fale com a equipe de matrículas.</h2>
             <p>
               Conte qual curso combina com você e receba informações sobre bolsas,
               descontos e formas de ingresso.
@@ -203,7 +203,7 @@ export default function ProcessoSeletivo20271() {
             </button>
 
             <p className={styles.privacyNote}>
-              Ao enviar, você autoriza o contato da FAZAG sobre cursos e ofertas.
+              Ao enviar, você autoriza o contato da UNIFAZAG sobre cursos e ofertas.
             </p>
 
             {formMessage && (
@@ -220,7 +220,7 @@ export default function ProcessoSeletivo20271() {
 
         <section className={styles.moreInfo} aria-labelledby="more-info-title">
           <div>
-            <span>Conheça a FAZAG</span>
+            <span>Conheça a UNIFAZAG</span>
             <h2 id="more-info-title">Quer mais informações sobre os cursos?</h2>
           </div>
           <a
@@ -240,7 +240,7 @@ export default function ProcessoSeletivo20271() {
           href={whatsappLink}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Entrar em contato com a FAZAG pelo WhatsApp no número 75 98104-8077"
+          aria-label="Entrar em contato com a UNIFAZAG pelo WhatsApp no número 75 98104-8077"
         >
           <Image
             src="/images/icons/whatsapp.svg"

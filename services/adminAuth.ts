@@ -3,12 +3,14 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from './prisma';
 
 export const ADMIN_PERMISSIONS = [
+  'home_banners',
   'courses',
   'academic_calendar',
   'nusp',
   'ombudsman',
   'institutional_publications',
   'organization_chart',
+  'referrals',
 ] as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];

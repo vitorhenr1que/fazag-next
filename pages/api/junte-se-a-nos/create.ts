@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '../../../services/prisma';
+import { getCapturePeriod } from '../../../services/capturePeriod';
 import { notifyNovaIndicacao } from '../../../services/indicacaoWebhook';
 
 const fields = [
@@ -39,7 +40,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const createJunteSeANos = await prisma.junteSeANos.create({ data });
+    const period = await getCapturePeriod().catch(() => {
+      console.warn('Captação indisponível. A indicação será registrada sem período.');
+      return null;
+    });
+    const createJunteSeANos = await prisma.junteSeANos.create({ data: { ...data, period } });
     await notifyNovaIndicacao(createJunteSeANos);
     return res.status(201).json({ createJunteSeANos });
   } catch {

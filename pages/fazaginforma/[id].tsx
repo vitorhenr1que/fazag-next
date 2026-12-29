@@ -1,4 +1,5 @@
 import { PrismicLink, PrismicRichText } from "@prismicio/react"
+import Link from "next/link"
 import { PrismicImage } from "@prismicio/react/dist/PrismicImage"
 import { GetStaticProps } from "next"
 import Image from "next/image"
@@ -10,7 +11,7 @@ export default function PostsDinamicos({response, posts}: any){
         <>
         <main className={`${styles.postContainer} container`}>
         
-        <h1 className={styles.title}>{posts.title}</h1>
+        <Link className={styles.breadcrumb} href="/fazaginforma">UNIFAZAG Informa</Link><h1 className={styles.title}>{posts.title}</h1>
         <PrismicRichText field={response.data.content} components={
             {
                 heading1: ({children}) => <p className={styles.headingOne}>{children}</p>,
@@ -18,7 +19,7 @@ export default function PostsDinamicos({response, posts}: any){
                 heading3: ({children}) => <p className={styles.headingTree}>{children}</p>,
                 paragraph: ({children}) => <p className={styles.paragraph}>{children}</p>,
                 image: ({node, key}) => {
-               const img = <img src={node.url} className={styles.image} width={1000} height={500} alt={node.alt ? node.alt : ''}/>
+               const img = <img src={node.url} className={styles.image} width={node.dimensions.width} height={node.dimensions.height} alt={node.alt ? node.alt : ''}/>
                return (
                 <p key={key} className={styles.imageBlock}>
                     { node.linkTo ? (

@@ -39,6 +39,7 @@ model Ouvidoria {
 
 model JunteSeANos {
   id                String   @id @default(uuid())
+  period            String?  @db.VarChar(6)
   nome_aluno        String
   curso_aluno       String
   cpf_aluno         String
@@ -218,6 +219,17 @@ model OrganizationNode {
 
   @@index([parentId, order])
   @@index([type, active, order])
+}
+
+model HomeBannerSettings {
+  id      String @id @db.VarChar(32)
+  banners Json
+  version Int
+}
+
+model SiteSettings {
+  id              String  @id @db.VarChar(32)
+  maintenanceMode Boolean
 }
 
 model User {

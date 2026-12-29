@@ -103,3 +103,6 @@
         height: 30vh;
     }
 }
+.hero.hero{background:var(--ink);border-radius:0;box-shadow:none;color:var(--paper);font-family:var(--body)}
+.hero.hero h1{font:400 clamp(36px,4.5vw,76px)/1.08 var(--display);letter-spacing:-.04em;color:var(--paper);overflow-wrap:anywhere}
+.hero.hero p{color:var(--paper)}

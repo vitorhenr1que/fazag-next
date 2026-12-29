@@ -1,41 +1,9 @@
-import { Post } from "../../components/FazagInforma/Post"
-import { PostDestaque } from "../../components/FazagInforma/PostDestaque"
-import { getClient } from "../../services/prismic"
-import styles from '../../styles/fazaginfo.module.scss'
-
-export default function FazagInforma({response, posts}: any){
-    {console.log(posts)}
-    return (
-        <div>
-            
-        <div className={styles.cabecalho}>
-        <h1 className={styles.title}>FAZAG Informa</h1>
-        <hr className={styles.hr} />
-        </div>
-
-    <div className={`${styles.fazaginforma} container`}>
-    
-    <PostDestaque variavelRecebida={posts[0]}/>
-    
-        <div className={styles.postListContainer}>
-        {posts.map((index: any, position: number) => {
-            if(position === 0){
-                return
-            }
-            return(
-                    <div key={index.id}>
-                    <Post  receberVariavel={index}/>
-                    </div>
-            )
-        })}
-        </div>
-        
-    </div>
-    </div>
-
-    )
+import {Journal} from '../../components/Portal'
+import {getClient} from '../../services/prismic'
+import Head from 'next/head'
+export default function FazagInforma({posts}:any){
+ return <main><Head><title>Notícias | UNIFAZAG</title></Head><Journal posts={posts}/></main>
 }
-
 export const getStaticProps = async () => {
 
     const response = await getClient().getByType('posts', {

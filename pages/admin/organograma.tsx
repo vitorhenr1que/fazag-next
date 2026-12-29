@@ -230,7 +230,7 @@ export default function AdminOrganograma() {
         </button>
         <div>
           <span className={styles.eyebrow}>Estrutura institucional</span>
-          <h1>Gestão do organograma</h1>
+          <h1>Gestão dos organogramas</h1>
           <p>Organize cargos, responsáveis, setores e relações de subordinação.</p>
         </div>
         <Link className={styles.publicLink} href="/organograma" target="_blank">
@@ -363,7 +363,7 @@ export default function AdminOrganograma() {
                         : form.type === 'ENTITY'
                           ? 'Mantenedora'
                           : form.type === 'LEADERSHIP'
-                            ? 'Faculdade Zacarias de Góes'
+                            ? 'Direção'
                             : 'Área institucional'}
                     </span>
                     <h3>{form.title.trim() || 'Cargo, setor ou unidade'}</h3>

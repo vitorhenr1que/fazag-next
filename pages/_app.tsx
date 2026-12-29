@@ -1,5 +1,6 @@
 import type { AppProps } from 'next/app'
 import '../styles/global.scss'
+import '../styles/portal.css'
 import { Header } from '../components/Header'
 import Footer from '../components/Footer'
 import Script from 'next/script'
@@ -18,7 +19,7 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <AuthProvider>
       {showLayout && <Header/>}
-      <Component {...pageProps} />
+      {showLayout ? <div className="portal-body" id="conteudo" tabIndex={-1}><Component {...pageProps}/></div> : <Component {...pageProps}/> }
       {showLayout && <Footer/>}
 
       <Script

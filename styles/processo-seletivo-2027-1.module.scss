@@ -338,3 +338,11 @@
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::after { animation: none; transition: none; }
 }
+
+.page{font-family:var(--body);background:var(--ink);color:var(--paper);padding-inline:var(--gutter)}
+.page h1,.page h2{font-family:var(--display);font-weight:400;letter-spacing:-.04em;line-height:1.05}
+.page button,.page strong,.page input,.page select{font-family:var(--body)}
+.page input,.page select{font-size:16px;border-radius:var(--curve)}
+.page .leadForm{border-radius:var(--curve);box-shadow:none}
+.page .heroCopy h1{font-size:clamp(44px,6vw,100px)}
+.page .heroEdition strong{font-family:var(--display);font-weight:400}

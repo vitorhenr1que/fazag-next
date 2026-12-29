@@ -28,16 +28,39 @@ function setCorsHeaders(request: NextRequest, response: NextResponse) {
   response.headers.append('Vary', 'Origin');
 }
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+// O middleware Edge consulta a API porque o Prisma precisa do runtime Node.js.
+async function isMaintenanceEnabled(request: NextRequest) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+  try {
+    const response = await fetch(new URL('/api/maintenance', request.url), {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (response.ok) {
+      const { enabled } = await response.json();
+      if (typeof enabled === 'boolean') return enabled;
+    }
+  } catch {
+    // Uma falha na consulta não deve colocar o site em manutenção.
+  } finally {
+    clearTimeout(timeout);
+  }
+  return false;
+}
+
+export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname.replace(/\/$/, '');
 
   if (pathname !== '/api' && !pathname.startsWith('/api/')) {
     if (
-      process.env.MAINTENANCE_MODE !== 'false' &&
+      pathname !== '/admin' &&
+      !pathname.startsWith('/admin/') &&
       pathname !== '/manutencao' &&
       pathname !== '/calendario-academico' &&
       pathname !== '/consulta-diploma' &&
-      pathname !== '/consulta-historico'
+      pathname !== '/consulta-historico' &&
+      await isMaintenanceEnabled(request)
     ) {
       return NextResponse.rewrite(new URL('/manutencao', request.url));
     }

@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 export type AdminPermission =
+  | 'home_banners'
   | 'courses'
   | 'academic_calendar'
   | 'nusp'
   | 'ombudsman'
   | 'institutional_publications'
-  | 'organization_chart';
+  | 'organization_chart'
+  | 'referrals';
 
 export interface User {
   id: string;

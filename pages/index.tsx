@@ -4,6 +4,8 @@ import HomeMain from '../components/Home/HomeMain'
 import { getClient } from '../services/prismic'
 import styles from '../styles/home.module.scss'
 import { Modal } from '../components/Home/Modal'
+import { getPublicHomeBanners } from '../services/homeBanners'
+import type { HomeBanner } from '../types/homeBanners'
 
 
 export interface PostsProps {
@@ -29,17 +31,16 @@ export interface PostsProps {
 
 
 
-export default function Home({posts, linkImgModal, altImgModal, modalLink}: PostsProps) {
+export default function Home({posts, linkImgModal, altImgModal, modalLink, banners}: Omit<PostsProps,'posts'> & {posts:PostsProps['posts'][]; banners: HomeBanner[]}) {
 
   return (
     
 <>
       <Head>
-        <title>Inicio | FAZAG</title>
+        <title>UNIFAZAG | Centro Universitário Zacarias de Góes</title>
       </Head>
       <main className={styles.mainContainer}>
-        <Modal image={linkImgModal} alt={altImgModal} modalLink={modalLink}/>
-        <HomeMain posts={posts}/>
+        <HomeMain posts={posts} banners={banners}>{linkImgModal && modalLink && <Modal image={linkImgModal} alt={altImgModal} modalLink={modalLink}/>}</HomeMain>
       </main>
 </>
   )
@@ -52,7 +53,7 @@ export const getStaticProps: GetStaticProps = async () => {
         field: 'document.first_publication_date',
         direction: 'desc'
       },
-      pageSize: 1,
+      pageSize: 3,
 })
 const posts = response.results.map(post => {
     return {
@@ -72,8 +73,10 @@ const altImgModal = responseModal.data.image.alt
 const modalLink = responseModal.data.link
 
 return {
+  revalidate: 60,
   props: {
-    posts: posts[0],
+    banners: await getPublicHomeBanners(),
+    posts,
     linkImgModal,
     altImgModal,
     modalLink

@@ -27,10 +27,12 @@ interface ManagedUser {
 }
 
 const PERMISSIONS: Array<{ id: AdminPermission; label: string; description: string }> = [
+  { id: 'home_banners', label: 'Banners da página inicial', description: 'Imagens, textos, links e publicação dos banners' },
   { id: 'courses', label: 'Cursos', description: 'Informações, publicação e documentos dos cursos' },
   { id: 'academic_calendar', label: 'Calendário acadêmico', description: 'Eventos, feriados e prazos letivos' },
   { id: 'nusp', label: 'NUSP', description: 'Configurações e consultas agendadas' },
   { id: 'ombudsman', label: 'Ouvidoria', description: 'Registros, relatórios e gráficos' },
+  { id: 'referrals', label: 'Junte-se a nós', description: 'Consulta de alunos e suas indicações' },
   {
     id: 'institutional_publications',
     label: 'Publicações institucionais',

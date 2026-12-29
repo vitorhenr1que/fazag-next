@@ -1,9 +1,72 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from '../../styles/admin-dashboard.module.scss';
-import { Calendar, SignOut, User, Layout, ArrowRight, ChatCircleText, Files, BookOpen, Users, TreeStructure } from 'phosphor-react';
+import { Calendar, SignOut, User, Layout, ArrowRight, ChatCircleText, Files, BookOpen, Users, TreeStructure, UserPlus } from 'phosphor-react';
+
+function SiteSettings() {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState('');
+
+  async function loadOrSave(next?: boolean, signal?: AbortSignal) {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/maintenance', next === undefined
+        ? { signal, cache: 'no-store' }
+        : {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: next }),
+          });
+      const data = await response.json();
+      if (!response.ok || typeof data.enabled !== 'boolean') {
+        setError(data.error || 'Não foi possível consultar a manutenção.');
+        setEnabled(null);
+        return;
+      }
+      setEnabled(data.enabled);
+    } catch {
+      if (signal?.aborted) return;
+      setEnabled(null);
+      setError('Não foi possível confirmar o estado do site.');
+    } finally {
+      if (!signal?.aborted) setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadOrSave(undefined, controller.signal);
+    return () => controller.abort();
+  }, []);
+
+  function handleClick() {
+    if (enabled === null) return loadOrSave();
+    const action = enabled ? 'Desativar a manutenção e reabrir o site?' : 'Ativar a manutenção para os visitantes?';
+    if (window.confirm(action)) loadOrSave(!enabled);
+  }
+
+  return (
+    <section className={styles.settings} aria-labelledby="settings-title">
+      <div>
+        <h2 id="settings-title" className={styles.moduleTitle}>Configurações do site</h2>
+        <strong aria-live="polite">
+          {error || (enabled === null ? 'Consultando site…' : enabled ? 'Manutenção ativa' : 'Site no ar')}
+        </strong>
+        <p className={styles.moduleDescription}>
+          Durante a manutenção, o painel, o calendário acadêmico e as consultas de diploma e histórico continuam disponíveis.
+        </p>
+      </div>
+      <button className={styles.courseShortcut} disabled={busy} onClick={handleClick}>
+        {busy ? (enabled === null ? 'Carregando…' : 'Salvando…') :
+          enabled === null ? 'Tentar novamente' : enabled ? 'Desativar manutenção' : 'Ativar manutenção'}
+      </button>
+    </section>
+  );
+}
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -31,6 +94,14 @@ export default function AdminDashboard() {
 
   const modules = [
     {
+      title: 'Banners da página inicial',
+      description: 'Edite as imagens, textos e links do carrossel e escolha a ordem de exibição.',
+      icon: <Layout size={32} />,
+      link: '/admin/banners',
+      color: '#7c3aed',
+      permission: 'home_banners' as const,
+    },
+    {
       title: 'Cursos',
       description: 'Gerencie informações, publicação, grades, corpo docente e matrizes curriculares.',
       icon: <BookOpen size={32} />,
@@ -53,6 +124,14 @@ export default function AdminDashboard() {
       link: '/admin/nusp',
       color: '#10b981',
       permission: 'nusp' as const,
+    },
+    {
+      title: 'Junte-se a nós',
+      description: 'Consulte os alunos que fizeram indicações e veja quem cada um indicou.',
+      icon: <UserPlus size={32} />,
+      link: '/admin/junte-se',
+      color: '#0891b2',
+      permission: 'referrals' as const,
     },
     {
       title: 'Ouvidoria',
@@ -151,6 +230,8 @@ export default function AdminDashboard() {
             {new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
           </div>
         </header>
+
+        {user.isSuperAdmin && <SiteSettings />}
 
         <div className={styles.moduleGrid}>
           {modules.map((module, idx) => (

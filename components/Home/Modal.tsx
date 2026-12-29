@@ -1,7 +1,7 @@
 import { Cross2Icon } from "@radix-ui/react-icons";
 import * as Dialog from "@radix-ui/react-dialog";
 import styles from './modal.module.scss'
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from 'next/image'
 import Link from "next/link";
 
@@ -10,6 +10,7 @@ import Link from "next/link";
 export function Modal({image, alt, modalLink}: any) {
 
         const [openModal, setOpenModal] = useState(false)
+        const triggerRef = useRef<HTMLButtonElement>(null)
         useEffect(() => { // O modal do radix da erro de Hidratação se começar com o valor "true" de início
             setOpenModal(true) // por isso foi preciso alterar no momento que a página abre
         }, [])
@@ -26,9 +27,16 @@ export function Modal({image, alt, modalLink}: any) {
                 }
               }}>
 
-    <Dialog.Portal>
+    <Dialog.Trigger ref={triggerRef} className="notice">Ver comunicado institucional</Dialog.Trigger><Dialog.Portal>
       <Dialog.Overlay className={styles.dialogOverlay} />
-      <Dialog.Content className={styles.dialogContent}>
+      <Dialog.Content
+        aria-label="Comunicado institucional"
+        className={styles.dialogContent}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          triggerRef.current?.focus({ preventScroll: true })
+        }}
+      >
       {/* Se estiver vazio o campo de link no prismic */}
        {modalLink.link_type === 'Any' && <Image src={image} alt={alt} quality={100} fill/>}
        {/* Se for a opção de arquivo de mídia (para download) */}
@@ -37,7 +45,7 @@ export function Modal({image, alt, modalLink}: any) {
        {modalLink.link_type === 'Web' && <Link href={modalLink.url}><Image src={image} alt={alt} quality={100} fill/></Link>}
 
         <Dialog.Close asChild className={styles.close}>
-          <button className={styles.IconButton} aria-label="Close">
+          <button className={styles.IconButton} aria-label="Fechar">
             <Cross2Icon className={styles.crossIcon} />
           </button>
         </Dialog.Close>

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import Head from 'next/head'
 import axios from 'axios'
 import {
+    ArrowUpRight,
+    DownloadSimple,
     CaretDown,
     FilePdf,
     File as FileIcon,
@@ -20,13 +22,12 @@ type Publication = {
     fileType: PublicationFileType;
 }
 
-const slugify = (value: string) =>
+const normalize = (value: string) =>
     value
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
+        .trim()
 
 export default function PublicacoesInstitucionais(){
     const [publications, setPublications] = useState<Publication[]>([])
@@ -69,13 +70,13 @@ export default function PublicacoesInstitucionais(){
     }, [publications])
 
     const filteredPublications = useMemo(() => {
-        const normalizedSearch = search.trim().toLowerCase()
+        const normalizedSearch = normalize(search)
 
         return publications.filter((publication) => {
             const matchesCategory = selectedCategory === 'Todas' || publication.category === selectedCategory
             const matchesSearch = !normalizedSearch
-                || publication.title.toLowerCase().includes(normalizedSearch)
-                || publication.category.toLowerCase().includes(normalizedSearch)
+                || normalize(publication.title).includes(normalizedSearch)
+                || normalize(publication.category).includes(normalizedSearch)
 
             return matchesCategory && matchesSearch
         })
@@ -97,7 +98,13 @@ export default function PublicacoesInstitucionais(){
         )
     }
 
+    const selectCategory = (category: string) => {
+        setSelectedCategory(category)
+        setCollapsedCategories([])
+    }
+
     const clearFilters = () => {
+        setCollapsedCategories([])
         setSearch('')
         setSelectedCategory('Todas')
     }
@@ -105,136 +112,157 @@ export default function PublicacoesInstitucionais(){
     return (
         <>
             <Head>
-                <title>Publicações Institucionais | FAZAG</title>
+                <title>Publicações Institucionais | UNIFAZAG</title>
                 <meta
                     name="description"
-                    content="Consulte documentos oficiais, editais, regulamentos e arquivos institucionais publicados pela FAZAG."
+                    content="Consulte documentos oficiais, editais, regulamentos e arquivos institucionais publicados pela UNIFAZAG."
                 />
             </Head>
 
-            <main className={styles.page}>
-                <section className={styles.hero}>
-                    <div>
-                        <h1>Publicações Institucionais</h1>
-                        <p>Consulte documentos oficiais, editais, regulamentos e arquivos publicados pela FAZAG.</p>
+            <main className="uni">
+                <header className="cover">
+                    <div className="wrap">
+                        <span className="eyebrow">UNIFAZAG</span>
+                        <h1>Publicações institucionais</h1>
                     </div>
+                </header>
 
-                    <div className={styles.heroStats} aria-label="Resumo das publicações">
-                        <strong>{publications.length}</strong>
-                        <span>{publications.length === 1 ? 'publicação disponível' : 'publicações disponíveis'}</span>
-                    </div>
-                </section>
-
-                <section className={styles.toolbar} aria-label="Filtros de publicações">
-                    <label className={styles.searchBox}>
-                        <MagnifyingGlass size={20} />
-                        <input
-                            type="search"
-                            placeholder="Buscar por título ou categoria"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                        />
-                    </label>
-
-                    <div className={styles.categoryFilters} aria-label="Categorias">
-                        {['Todas', ...categories].map((category) => (
-                            <button
-                                key={category}
-                                type="button"
-                                className={selectedCategory === category ? styles.activeFilter : ''}
-                                onClick={() => setSelectedCategory(category)}
-                            >
-                                {category}
-                            </button>
-                        ))}
-                    </div>
-                </section>
-
-                {isLoading && (
-                    <section className={styles.stateBox}>
-                        <div className={styles.spinner} />
-                        <h2>Carregando publicações</h2>
-                        <p>Estamos buscando os arquivos publicados no painel administrativo.</p>
-                    </section>
-                )}
-
-                {!isLoading && error && (
-                    <section className={styles.stateBox}>
-                        <WarningCircle size={34} />
-                        <h2>Não foi possível carregar</h2>
-                        <p>{error}</p>
-                    </section>
-                )}
-
-                {!isLoading && !error && publications.length === 0 && (
-                    <section className={styles.stateBox}>
-                        <FilePdf size={34} />
-                        <h2>Nenhuma publicação disponível</h2>
-                        <p>Assim que houver arquivos publicados, eles aparecerão nesta página.</p>
-                    </section>
-                )}
-
-                {!isLoading && !error && publications.length > 0 && filteredPublications.length === 0 && (
-                    <section className={styles.stateBox}>
-                        <MagnifyingGlass size={34} />
-                        <h2>Nenhum resultado encontrado</h2>
-                        <p>Tente buscar por outro termo ou selecione outra categoria.</p>
-                        <button type="button" onClick={clearFilters}>Limpar filtros</button>
-                    </section>
-                )}
-
-                {!isLoading && !error && filteredPublications.length > 0 && (
-                    <section className={styles.publicationsGrid} aria-label="Lista de publicações institucionais">
-                        {Object.entries(publicationsByCategory).map(([category, items]) => {
-                            const isCollapsed = collapsedCategories.includes(category)
-                            const sectionId = `categoria-${slugify(category)}`
-
-                            return (
-                                <article className={styles.categorySection} key={category}>
-                                    <button
-                                        type="button"
-                                        className={styles.categoryHeader}
-                                        onClick={() => toggleCategory(category)}
-                                        aria-expanded={!isCollapsed}
-                                        aria-controls={sectionId}
-                                    >
-                                        <span>
-                                            <strong>{category}</strong>
-                                            <small>{items.length} {items.length === 1 ? 'arquivo' : 'arquivos'}</small>
-                                        </span>
-                                        <CaretDown className={isCollapsed ? styles.collapsedIcon : ''} size={22} />
+                <div className={`wrap ${styles.layout}`}>
+                    {!isLoading && !error && publications.length > 0 && (
+                        <aside className={styles.filters} aria-label="Filtrar publicações">
+                            <label className={styles.searchBox}>
+                                <MagnifyingGlass size={21} aria-hidden />
+                                <input
+                                    type="search"
+                                    aria-label="Buscar por título ou categoria"
+                                    placeholder="Buscar publicações"
+                                    value={search}
+                                    onChange={event => {
+                                        setSearch(event.target.value)
+                                        setCollapsedCategories([])
+                                    }}
+                                />
+                            </label>
+                            <div className={styles.categories}>
+                                <h2>Categorias</h2>
+                                {['Todas', ...categories].map(category => (
+                                    <button key={category} type="button"
+                                        aria-pressed={selectedCategory === category}
+                                        onClick={() => selectCategory(category)}>
+                                        {category}
+                                        <span>{category === 'Todas' ? publications.length :
+                                            publications.filter(item => item.category === category).length}</span>
                                     </button>
+                                ))}
+                            </div>
+                            <select aria-label="Categoria" value={selectedCategory}
+                                onChange={event => selectCategory(event.target.value)}>
+                                <option value="Todas">Todas as categorias</option>
+                                {categories.map(category => <option key={category}>{category}</option>)}
+                            </select>
+                        </aside>
+                    )}
+                    <div className={styles.results}>
+                        {!isLoading && !error && publications.length > 0 && (
+                            <div className={styles.summary}>
+                                <span role="status">{filteredPublications.length} {filteredPublications.length === 1 ? 'publicação' : 'publicações'}</span>
+                                {(search || selectedCategory !== 'Todas') && (
+                                    <button type="button" onClick={clearFilters}>Limpar filtros</button>
+                                )}
+                            </div>
+                        )}
 
-                                    <div className={`${styles.publicationList} ${isCollapsed ? styles.publicationListCollapsed : ''}`} id={sectionId}>
-                                        {items.map((publication) => {
-                                            const isImage = publication.fileType === 'image'
+                        {isLoading && (
+                            <section className={styles.stateBox} role="status">
 
-                                            return (
-                                                <a
-                                                    key={publication.id}
-                                                    className={styles.publicationCard}
-                                                    href={publication.fileUrl}
-                                                    target={publication.fileUrl.startsWith('http') ? '_blank' : undefined}
-                                                    rel={publication.fileUrl.startsWith('http') ? 'noreferrer' : undefined}
-                                                    download={publication.fileUrl.startsWith('http') ? undefined : publication.title}
+                                <h2>Carregando publicações…</h2>
+
+                            </section>
+                        )}
+
+                        {!isLoading && error && (
+                            <section className={styles.stateBox}>
+                                <WarningCircle size={34} />
+                                <h2>Não foi possível carregar</h2>
+                                <p>{error}</p>
+                            </section>
+                        )}
+
+                        {!isLoading && !error && publications.length === 0 && (
+                            <section className={styles.stateBox}>
+                                <FilePdf size={34} />
+                                <h2>Nenhuma publicação disponível</h2>
+                                <p>Assim que houver arquivos publicados, eles aparecerão nesta página.</p>
+                            </section>
+                        )}
+
+                        {!isLoading && !error && publications.length > 0 && filteredPublications.length === 0 && (
+                            <section className={styles.stateBox}>
+                                <MagnifyingGlass size={34} />
+                                <h2>Nenhum resultado encontrado</h2>
+                                <p>Tente buscar por outro termo ou selecione outra categoria.</p>
+                            </section>
+                        )}
+
+                        {!isLoading && !error && filteredPublications.length > 0 && (
+                            <section className={styles.publicationsGrid} aria-label="Lista de publicações institucionais">
+                                {Object.entries(publicationsByCategory).map(([category, items]) => {
+                                    const isCollapsed = collapsedCategories.includes(category)
+                                    const sectionId = `categoria-${items[0].id}`
+
+                                    return (
+                                        <article className={styles.categorySection} key={category}>
+                                            <h2>
+                                                <button
+                                                    type="button"
+                                                    className={styles.categoryHeader}
+                                                    onClick={() => toggleCategory(category)}
+                                                    aria-expanded={!isCollapsed}
+                                                    aria-controls={sectionId}
                                                 >
-                                                    <span className={styles.fileIcon}>
-                                                        {isImage ? <ImageIcon size={24} /> : publication.fileType === 'pdf' ? <FilePdf size={24} /> : <FileIcon size={24} />}
+                                                    <span>
+                                                        <strong>{category}</strong>
+                                                        <small>{items.length} {items.length === 1 ? 'arquivo' : 'arquivos'}</small>
                                                     </span>
-                                                    <span className={styles.fileInfo}>
-                                                        <strong>{publication.title}</strong>
-                                                        <small>{publicationFileTypeLabels[publication.fileType] || 'Arquivo'}</small>
-                                                    </span>
-                                                    <span className={styles.fileAction}>Abrir</span>
-                                                </a>
-                                            )
-                                        })}
-                                    </div>
-                                </article>
-                            )
-                        })}
-                    </section>
-                )}
+                                                    <CaretDown className={isCollapsed ? styles.collapsedIcon : ''} size={22} />
+                                                </button>
+                                            </h2>
+
+                                            <div hidden={isCollapsed} id={sectionId}>
+                                                {items.map((publication) => {
+                                                    const external = /^https?:\/\//i.test(publication.fileUrl)
+                                                    const isImage = publication.fileType === 'image'
+
+                                                    return (
+                                                        <a
+                                                            key={publication.id}
+                                                            className={styles.publicationCard}
+                                                            href={publication.fileUrl}
+                                                            target={external ? '_blank' : undefined}
+                                                            rel={external ? 'noreferrer' : undefined}
+                                                            download={external ? undefined : publication.title}
+                                                        >
+                                                            <span className={styles.fileIcon}>
+                                                                {isImage ? <ImageIcon size={24} /> : publication.fileType === 'pdf' ? <FilePdf size={24} /> : <FileIcon size={24} />}
+                                                            </span>
+                                                            <span className={styles.fileInfo}>
+                                                                <strong>{publication.title}</strong>
+                                                                <small>{publicationFileTypeLabels[publication.fileType] || 'Arquivo'}</small>
+                                                            </span>
+                                                            <span className={styles.fileAction}>
+                                                                {external ? <>Abrir <ArrowUpRight size={19} /></> : <>Baixar <DownloadSimple size={19} /></>}
+                                                            </span>
+                                                        </a>
+                                                    )
+                                                })}
+                                            </div>
+                                        </article>
+                                    )
+                                })}
+                            </section>
+                        )}
+                    </div>
+                </div>
             </main>
         </>
     )

@@ -53,17 +53,17 @@ export default function CoursePage({ course }: CourseProps) {
   return (
     <>
       <Head>
-        <title>{course.name} | FAZAG</title>
-        <meta name="description" content={course.summary || `Conheça o curso de ${course.name} da FAZAG.`} />
+        <title>{course.name} | UNIFAZAG</title>
+        <meta name="description" content={course.summary || `Conheça o curso de ${course.name} da UNIFAZAG.`} />
       </Head>
 
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <Link href="/cursos" className={styles.back}><ArrowLeft /> Todos os cursos</Link>
-          <div className={styles.eyebrow}>Graduação FAZAG</div>
+          <div className={styles.eyebrow}>Graduação UNIFAZAG</div>
           <h1>{course.name}</h1>
           {course.summary && <p>{course.summary}</p>}
-          <a className={styles.cta} href="https://matriculas.fazag.edu.br" target="_blank" rel="noreferrer">Quero me inscrever</a>
+          <a className={styles.cta} href="https://matriculas.fazag.edu.br" target="_blank" rel="noreferrer">Inscreva-se</a>
         </div>
       </section>
 
@@ -81,7 +81,7 @@ export default function CoursePage({ course }: CourseProps) {
         <div className={styles.contentGrid}>
           <article className={styles.about}>
             <span className={styles.sectionLabel}>Sobre o curso</span>
-            <h2>Construa seu futuro na FAZAG</h2>
+            <h2>Formação em {course.name}</h2>
             {course.description ? course.description.split(/\n\s*\n/).map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             )) : <p>As informações completas deste curso serão publicadas em breve.</p>}
@@ -92,7 +92,7 @@ export default function CoursePage({ course }: CourseProps) {
 
           <aside className={styles.documentsPanel}>
             <span className={styles.sectionLabel}>Documentação acadêmica</span>
-            <h2>Arquivos do curso</h2>
+            <h2>Documentos</h2>
             {Object.keys(groups).length === 0 ? (
               <p className={styles.noDocuments}>Nenhum documento publicado no momento.</p>
             ) : Object.entries(groups).map(([category, documents]) => (
