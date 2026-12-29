@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { eachDayOfInterval, endOfMonth, format, getDay, startOfMonth } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -104,6 +104,19 @@ export default function CalendarioAcademico() {
   }));
   const hasPublishedEvents = semesterMonths.some((month) => month.events.length);
   const currentMonth = today && year === today.getFullYear() ? today.getMonth() : -1;
+  const initialScrollDone = useRef(false);
+
+  useEffect(() => {
+    if (isLoading || initialScrollDone.current) return;
+    initialScrollDone.current = true;
+    if (error || window.location.hash || currentMonth < 0) return;
+
+    document.getElementById(`mes-${currentMonth}`)?.scrollIntoView({
+      block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  }, [currentMonth, error, isLoading]);
+
   const toggleEventMonth = (monthIndex: number) => {
     setExpandedEventMonths((currentMonths) =>
       currentMonths.includes(monthIndex)
